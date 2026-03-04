@@ -1,0 +1,17 @@
+{
+  "name": "gateway",
+  "version": "1.0.0",
+  "description": "** ![](http://images.restapi.co.za/pvt/Noroff-64.png) # Noroff ## JIP - Gateway",
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+  "start": "node index.js",
+  "test": "echo \"Error: no test specified\" && exit 1"
+},
+
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
