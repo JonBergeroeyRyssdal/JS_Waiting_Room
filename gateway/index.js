@@ -5,9 +5,9 @@ app.use(express.json());
 
 // Service configuration
 const services = {
-  patients: { port: 8001 },
-  receptionist: { port: 8002 },
-  server: { port: 8003 },
+  patients: { baseUrl: process.env.PATIENT_URL || "http://localhost:8001" },
+  receptionist: { baseUrl: process.env.RECEPTIONIST_URL || "http://localhost:8002" },
+  server: { baseUrl: process.env.SERVER_URL || "http://localhost:8003" },
 };
 
 // Forward requests to microservices
@@ -20,7 +20,7 @@ async function forwardRequest(req, res, serviceName) {
   let path = req.originalUrl.replace(`/${serviceName}`, "");
   if (path === "" || path === "/") path = "/";
 
-  const url = `http://localhost:${service.port}${path}`;
+  const url = `${service.baseUrl}${path}`;
 
   const headers = { ...req.headers };
   delete headers.host;
@@ -38,7 +38,7 @@ async function forwardRequest(req, res, serviceName) {
   }
 
   try {
-    const response = await fetch(url);
+    const response = await fetch(url, options);
 
     res.status(response.status);
 
@@ -63,7 +63,7 @@ Object.keys(services).forEach((serviceName) => {
 // Health check
 app.get("/ping", (req, res) => res.send("pong"));
 
-const port = 8000;
+const port = process.env.PORT || 8000;
 app.listen(port, () => {
-  console.log(`Gateway running at http://localhost:${port}/`);
+  console.log(`Gateway running on port ${port}`);
 });
