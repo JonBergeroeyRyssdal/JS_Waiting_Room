@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express";
 
 const app = express();
@@ -6,7 +7,9 @@ app.use(express.json());
 // Service configuration
 const services = {
   patients: { baseUrl: process.env.PATIENT_URL || "http://localhost:8001" },
-  receptionist: { baseUrl: process.env.RECEPTIONIST_URL || "http://localhost:8002" },
+  receptionist: {
+    baseUrl: process.env.RECEPTIONIST_URL || "http://localhost:8002",
+  },
   server: { baseUrl: process.env.SERVER_URL || "http://localhost:8003" },
 };
 
@@ -38,7 +41,13 @@ async function forwardRequest(req, res, serviceName) {
   }
 
   try {
-    const response = await fetch(url, options);
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(), 5000);
+
+    const response = await fetch(url, {
+      ...options,
+      signal: controller.signal,
+    });
 
     res.status(response.status);
 
@@ -56,12 +65,15 @@ async function forwardRequest(req, res, serviceName) {
 // Routes
 Object.keys(services).forEach((serviceName) => {
   app.use(`/${serviceName}`, (req, res) =>
-    forwardRequest(req, res, serviceName)
+    forwardRequest(req, res, serviceName),
   );
 });
 
 // Health check
 app.get("/ping", (req, res) => res.send("pong"));
+app.get("/", (req, res) => {
+  res.send("Gateway is running. Try /ping or /patients");
+});
 
 const port = process.env.PORT || 8000;
 app.listen(port, () => {
