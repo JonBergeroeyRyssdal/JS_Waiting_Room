@@ -72,7 +72,7 @@ Object.keys(services).forEach((serviceName) => {
 // Health check
 app.get("/ping", (req, res) => res.send("pong"));
 app.get("/", (req, res) => {
-  res.send("Gateway is running. Try /ping or /patients");
+  res.send("Gateway is running. Try /patients or /receptionist");
 });
 
 const port = process.env.PORT || 8000;
